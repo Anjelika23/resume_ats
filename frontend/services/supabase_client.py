@@ -27,7 +27,8 @@ def _secret(key: str, section: str = 'supabase') -> str:
 
 
 SUPABASE_URL = _secret('SUPABASE_URL')
-SUPABASE_ANON_KEY = _secret('SUPABASE_ANON_KEY')
+# Prefer modern publishable key (sb_publishable_xxx); fall back to legacy SUPABASE_ANON_KEY
+SUPABASE_ANON_KEY = _secret('SUPABASE_PUBLISHABLE_KEY') or _secret('SUPABASE_ANON_KEY')
 
 OAUTH_REDIRECT_URL = (
     os.getenv('AUTH_REDIRECT_URL')
@@ -38,7 +39,10 @@ OAUTH_REDIRECT_URL = (
 
 def _missing_config() -> str | None:
     if not SUPABASE_URL or not SUPABASE_ANON_KEY:
-        return 'Supabase is not configured — set SUPABASE_URL and SUPABASE_ANON_KEY in .env or .streamlit/secrets.toml'
+        return (
+            'Supabase is not configured — set SUPABASE_URL and '
+            'SUPABASE_PUBLISHABLE_KEY (or legacy SUPABASE_ANON_KEY) in .env or .streamlit/secrets.toml'
+        )
     return None
 
 

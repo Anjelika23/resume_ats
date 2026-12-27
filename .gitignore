@@ -1,0 +1,26 @@
+.DS_Store
+
+# Python cache & virtual environments
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Secrets & local config (NEVER commit!)
+.env
+.env.*
+!.env.example
+frontend/.streamlit/secrets.toml
+
+
+# Editor & logs
+.vscode/
+backend/logs/
+*.log
+
+# Datasets
+*.csv
+
+# ML models
+*.safetensors
+*.pkl
