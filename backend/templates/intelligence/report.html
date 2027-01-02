@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ title }}</title>
+<style>
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1F2937;
+    margin: 0;
+    padding: 36px 42px;
+    line-height: 1.5;
+    font-size: 12px;
+  }
+  .header {
+    border-bottom: 3px solid #4F46E5;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .brand { font-size: 10px; text-transform: uppercase; letter-spacing: 1.8px; color: #4F46E5; font-weight: 700; }
+  h1 { font-size: 22px; margin: 4px 0 0 0; color: #111827; }
+  .meta { font-size: 11px; color: #6B7280; text-align: right; }
+  h2 {
+    font-size: 15px; color: #3730A3; border-bottom: 1px solid #E5E7EB;
+    padding-bottom: 6px; margin: 24px 0 12px 0;
+  }
+  h3 { font-size: 13px; color: #111827; margin: 14px 0 6px 0; }
+  .notice {
+    background: #EFF6FF; border-left: 4px solid #3B82F6; padding: 10px 14px;
+    border-radius: 4px; font-size: 11px; color: #1E40AF; margin-bottom: 16px;
+  }
+  .metrics { display: flex; gap: 10px; margin-bottom: 14px; }
+  .metric-box {
+    flex: 1; background: #F9FAFB; border: 1px solid #E5E7EB;
+    border-radius: 8px; padding: 10px; text-align: center;
+  }
+  .metric-val { font-size: 20px; font-weight: 700; color: #4F46E5; }
+  .metric-lbl { font-size: 10px; color: #6B7280; text-transform: uppercase; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
+  th, td { border: 1px solid #E5E7EB; padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: #F3F4F6; font-weight: 600; color: #374151; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 600; }
+  .badge-green { background: #D1FAE5; color: #065F46; }
+  .badge-amber { background: #FEF3C7; color: #92400E; }
+  .badge-red { background: #FEE2E2; color: #991B1B; }
+  .badge-blue { background: #DBEAFE; color: #1E40AF; }
+  ul { margin: 6px 0 12px 18px; padding: 0; }
+  li { margin-bottom: 4px; }
+  .footer {
+    margin-top: 28px; padding-top: 10px; border-top: 1px solid #E5E7EB;
+    font-size: 10px; color: #9CA3AF; display: flex; justify-content: space-between;
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <div class="brand">AI Resume Intelligence Platform</div>
+      <h1>{{ title }}</h1>
+      {% if filename %}<div style="font-size:11px;color:#6B7280;margin-top:2px;">Resume: {{ filename }}</div>{% endif %}
+    </div>
+    <div class="meta">Generated {{ generated_at }}</div>
+  </div>
+
+  <div class="notice">
+    <strong>Transparency Notice:</strong> Individual module indicators measure distinct aspects of resume and repository evidence.
+    They are intentionally kept separate and are not merged into a single universal candidate quality score.
+  </div>
+
+  {% if reality_check %}
+  <h2>1. Resume Reality Check — Skill Evidence Verification</h2>
+  <div class="metrics">
+    <div class="metric-box">
+      <div class="metric-val">{{ reality_check.summary.overall_evidence_score }}/100</div>
+      <div class="metric-lbl">Evidence Score</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ reality_check.summary.evidence_coverage_pct }}%</div>
+      <div class="metric-lbl">Evidence Coverage</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ reality_check.summary.strongly_supported }}</div>
+      <div class="metric-lbl">Strongly Supported</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ reality_check.summary.partially_supported }}</div>
+      <div class="metric-lbl">Partially Supported</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ reality_check.summary.mentioned_without_evidence + reality_check.summary.insufficient_information }}</div>
+      <div class="metric-lbl">Needs Evidence</div>
+    </div>
+  </div>
+  {% if reality_check.skills %}
+  <table>
+    <thead>
+      <tr><th>Skill</th><th>Category</th><th>Score</th><th>Classification</th><th>Supporting Evidence / Explanation</th></tr>
+    </thead>
+    <tbody>
+      {% for s in reality_check.skills[:30] %}
+      <tr>
+        <td><strong>{{ s.skill }}</strong>{% if s.claimed_level %}<br><span style="color:#6B7280;font-size:10px;">{{ s.claimed_level }}</span>{% endif %}</td>
+        <td>{{ s.category.replace('_', ' ').title() }}</td>
+        <td>{{ s.evidence_score }}/100</td>
+        <td>
+          {% if s.classification == 'Strongly Supported' %}<span class="badge badge-green">{{ s.classification }}</span>
+          {% elif s.classification == 'Partially Supported' %}<span class="badge badge-amber">{{ s.classification }}</span>
+          {% else %}<span class="badge badge-red">{{ s.classification }}</span>{% endif %}
+        </td>
+        <td>{{ s.explanation }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% endif %}
+
+  {% if hidden_potential %}
+  <h2>2. Hidden Potential Detector — Inferred &amp; Transferable Capabilities</h2>
+  {% if hidden_potential.role_match %}
+  <div class="metrics">
+    <div class="metric-box">
+      <div class="metric-val">{{ hidden_potential.role_match.target_role }}</div>
+      <div class="metric-lbl">Target Role</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ hidden_potential.role_match.fit_indicator_pct }}%</div>
+      <div class="metric-lbl">Transferable Fit Indicator</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ hidden_potential.hidden_capabilities | length }}</div>
+      <div class="metric-lbl">Hidden Capabilities</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ hidden_potential.transferable_skills | length }}</div>
+      <div class="metric-lbl">Transferable Skills</div>
+    </div>
+  </div>
+  <p><em>{{ hidden_potential.role_match.ai_insight }}</em></p>
+  {% endif %}
+  {% set all_caps = (hidden_potential.hidden_capabilities or []) + (hidden_potential.transferable_skills or []) %}
+  {% if all_caps %}
+  <table>
+    <thead>
+      <tr><th>Inferred Capability</th><th>Confidence</th><th>Resume Evidence</th><th>Reasoning</th></tr>
+    </thead>
+    <tbody>
+      {% for c in all_caps[:20] %}
+      <tr>
+        <td><strong>{{ c.capability }}</strong><br><span style="color:#6B7280;font-size:10px;">{{ c.capability_type.replace('_', ' ').title() }}</span></td>
+        <td><span class="badge badge-blue">{{ c.confidence_level }}</span></td>
+        <td>{{ c.original_evidence }}</td>
+        <td>{{ c.reasoning }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% endif %}
+
+  {% if project_authenticity %}
+  <h2>3. Project Authenticity Analyzer — Repository Evidence</h2>
+  {% for repo in project_authenticity %}
+  <h3>{{ repo.project_title or repo.repository_overview.full_name }} ({{ repo.repository_overview.full_name }})</h3>
+  <div class="metrics">
+    <div class="metric-box">
+      <div class="metric-val">{{ repo.consistency_report.overall_status }}</div>
+      <div class="metric-lbl">Consistency Status</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ repo.documentation_analysis.quality_label }}</div>
+      <div class="metric-lbl">README Quality</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ repo.structure_analysis.maintainability_indicator }}</div>
+      <div class="metric-lbl">Structure</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-val">{{ 'Yes' if repo.structure_analysis.has_tests else 'No' }}</div>
+      <div class="metric-lbl">Tests Found</div>
+    </div>
+  </div>
+  <p>{{ repo.consistency_report.summary }}</p>
+  {% if repo.tech_stack_verification %}
+  <table>
+    <thead>
+      <tr><th>Technology</th><th>Status</th><th>Evidence &amp; File References</th></tr>
+    </thead>
+    <tbody>
+      {% for t in repo.tech_stack_verification %}
+      <tr>
+        <td><strong>{{ t.technology }}</strong></td>
+        <td>
+          {% if t.status == 'Supported by repository evidence' %}<span class="badge badge-green">{{ t.status }}</span>
+          {% elif t.status == 'Partially supported' %}<span class="badge badge-amber">{{ t.status }}</span>
+          {% else %}<span class="badge badge-red">{{ t.status }}</span>{% endif %}
+        </td>
+        <td>{{ t.explanation }}{% if t.file_references %} <br><span style="color:#6B7280;font-size:10px;">Files: {{ t.file_references | join(', ') }}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+
+  {% if key_recommendations %}
+  <h2>Key Improvement Recommendations</h2>
+  <ul>
+    {% for r in key_recommendations %}
+    <li>{{ r }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if confidence_and_limitations %}
+  <h2>Confidence &amp; Evidence Limitations</h2>
+  <ul>
+    {% for l in confidence_and_limitations %}
+    <li>{{ l }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  <div class="footer">
+    <span>ATS Resume Scorer — AI Resume Intelligence Layer</span>
+    <span>Evidence-based analysis — not proof of authorship or competence</span>
+  </div>
+</body>
+</html>
